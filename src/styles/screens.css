@@ -1487,7 +1487,8 @@
 .game-row__name {
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  line-height: 1;
+  /* Room for descenders (y, g), which overflow: hidden would otherwise clip. */
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
