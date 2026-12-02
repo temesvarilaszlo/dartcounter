@@ -79,6 +79,7 @@ dartcounter/
   assets/fonts/               (BarlowCondensed-Bold.woff2 + OFL.txt; no external font requests)
   scripts/
     gen-precache.mjs
+    gen-test-games.mjs        (dev only: random finished games as an importable backup file)
   src/
     main.js                   (composition root: wires repositories, registry, router, controllers)
     config.js                 (constants: MAX_PLAYERS=4, storage keys, DB name/version)
