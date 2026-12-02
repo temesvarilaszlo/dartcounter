@@ -109,12 +109,20 @@ export class StatsController {
         return {
           id: game.id,
           date: formatDate(game.finishedAt),
-          description: `${type.label} ${type.describeConfig(game.config)}`,
+          description: this.historyDescription(game, type),
           unit: score.unit,
           players: players.length > 2 ? [...players.filter((p) => p.winner), ...players.filter((p) => !p.winner)] : players,
         };
       }),
     };
+  }
+
+  // X01 rows show the winner's match average in place of the in/out rules.
+  historyDescription(game, type) {
+    if (game.type !== 'x01') return `${type.label} ${type.describeConfig(game.config)}`;
+    const seat = game.config.playerIds.indexOf(game.result.winnerId);
+    const average = type.gameStats(game.config, game.legs)[seat]?.average;
+    return `${type.label} ${game.config.typeConfig.startScore} · ${formatStat(average, 'decimal')} avg`;
   }
 
   render() {

@@ -1497,6 +1497,22 @@
   line-height: 1;
 }
 
+/* Score line: names at the same size as the numbers; long names give way, not the score. */
+.game-row__score[data-duel] {
+  flex-wrap: nowrap;
+}
+
+.game-row__score[data-duel] .game-row__count,
+.game-row__score[data-duel] .game-row__dash {
+  flex: none;
+}
+
+.game-row__score[data-duel] .game-row__name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
 .game-row__player[data-winner] {
   font-weight: 700;
 }

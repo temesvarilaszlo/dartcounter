@@ -63,21 +63,27 @@ function allTimePanel(vm, handlers) {
       ]);
 }
 
-// Two players read as a score line ("Alice 3 – Bob 1"); more go in a two-column grid, winner first.
+// Two players read as a score line ("🏆 Alice 3 – 1 Bob"), the trophy on the winner's outer side;
+// one player or more than two go in a two-column grid, winner first.
 function historyRow(row, handlers) {
-  const dashed = row.players.length <= 2;
+  const duel = row.players.length === 2;
+  const trophy = (p) => (p.winner ? el('span', { class: 'game-row__trophy', html: WINNER, role: 'img', 'aria-label': 'Winner' }) : null);
+  const name = (p) => el('span', { class: 'game-row__name' }, p.name);
+  const count = (p) => el('span', { class: 'game-row__count' }, String(p.count));
+  const player = (p, parts) => el('span', { class: 'game-row__player', 'data-winner': p.winner ? '' : null }, parts);
+  const [first, second] = row.players;
   return el('li', { class: 'game-row' },
     el('a', { class: 'game-row__link', href: `#/games/${encodeURIComponent(row.id)}` },
       el('span', { class: 'game-row__meta' }, el('span', {}, row.date), el('span', {}, row.description)),
-      el('span', { class: 'game-row__score', 'data-wide': dashed ? null : '' },
-        row.players.map((p, i) => [
-          dashed && i > 0 ? el('span', { class: 'game-row__dash', 'aria-hidden': 'true' }, '–') : null,
-          el('span', { class: 'game-row__player', 'data-winner': p.winner ? '' : null },
-            p.winner ? el('span', { class: 'game-row__trophy', html: WINNER, role: 'img', 'aria-label': 'Winner' }) : null,
-            el('span', { class: 'game-row__name' }, p.name),
-            el('span', { class: 'game-row__count' }, String(p.count))),
-        ]),
-        el('span', { class: 'visually-hidden' }, ` ${row.unit}`))),
+      duel
+        ? el('span', { class: 'game-row__score', 'data-duel': '' },
+          player(first, [trophy(first), name(first), count(first)]),
+          el('span', { class: 'game-row__dash', 'aria-hidden': 'true' }, '–'),
+          player(second, [count(second), name(second), trophy(second)]),
+          el('span', { class: 'visually-hidden' }, ` ${row.unit}`))
+        : el('span', { class: 'game-row__score', 'data-wide': row.players.length > 1 ? '' : null },
+          row.players.map((p) => player(p, [name(p), trophy(p), count(p)])),
+          el('span', { class: 'visually-hidden' }, ` ${row.unit}`))),
     el('button', {
       class: 'icon-btn game-row__delete', type: 'button', 'aria-label': `Delete game from ${row.date}`, html: TRASH,
       onClick: () => handlers.onDelete(row.id),
