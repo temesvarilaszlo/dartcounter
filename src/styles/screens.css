@@ -1517,6 +1517,9 @@
 
 .game-row__dash {
   color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1;
 }
 
 .game-row__trophy svg {
