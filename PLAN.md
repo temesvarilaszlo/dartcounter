@@ -81,7 +81,7 @@ dartcounter/
     gen-precache.mjs
   src/
     main.js                   (composition root: wires repositories, registry, router, controllers)
-    config.js                 (constants: MAX_PLAYERS=2, storage keys, DB name/version)
+    config.js                 (constants: MAX_PLAYERS=4, storage keys, DB name/version)
     model/
       common/
         ids.js                (id generation, injectable for tests)
@@ -344,7 +344,7 @@ Views register a counterpart in `views/gameTypes/index.js`: `{ scoreboard, input
 
 ### 5.2 Common config fields (added by the app to every game type)
 
-- Number of players (1..`MAX_PLAYERS`, currently 2; the constant must be the only place to change when raising it) and player names (picker component).
+- Number of players (1..`MAX_PLAYERS`, currently 4; the constant must be the only place to change when raising it) and player names (picker component).
 - **Player list order = throw order.** There is no separate "who starts" field: the first player in the list throws first (`startingPlayerIndex` is always 0). Rows are reordered with ↑/↓ buttons (no drag and drop). Rotation per leg and per set follows 6.1.
 - Match format:
   - **Sets toggle.** When off: legs format = `firstTo` or `bestOf` plus a value.
@@ -419,7 +419,7 @@ Confirmed rules:
 
 Input: a dedicated dart pad (numbers 20..15 and Bull, single/double/triple selector that resets to single after each dart, miss button). A turn ends automatically after 3 darts or on "Next player" (remaining darts recorded as misses). Undo steps back one dart, then one turn.
 
-Scoreboard: marks per number shown with tally symbols (none, `/`, `X`, circled X for closed) plus points per player. Never rely on colour alone.
+Scoreboard: marks per number shown with tally symbols (none, `/`, `X`, circled X for closed) plus points per player. Never rely on colour alone. Two players: marks | number | marks. 3+ players: the number column first, then one narrow column per player whose header shows name, points and sets/legs won (MPR is left to the leg summary and game detail), and the active player's name is shown as an inverted pill instead of a separate "To throw" marker.
 
 ### 6.4 `GameSession` (model facade used by controllers)
 
@@ -523,7 +523,7 @@ All screens: mobile-first, `100dvh` layout, safe-area insets respected, touch ta
 ### 9.3 Game screen
 Layout (top to bottom, fixed, no page scroll):
 1. Header: Exit button, game label (for example "501 · DO"), match progress ("Sets 1-0 · Legs 2-1" when sets are on, otherwise "Legs 2-1"; first-to / best-of target shown).
-2. Scoreboard: all players visible. The **active player's** current score is rendered at the largest size (fluid font size via `clamp`), highlighted with a ring and a text marker (not colour alone); other players are compact (name, remaining, sets/legs won). Under the active score: **darts thrown in this leg, 3-dart avg in this leg, 3-dart avg of the whole match so far (pooled over all legs), last score** (X01). Inactive players show the same four stats in a compact form.
+2. Scoreboard: all players visible. The **active player's** current score is rendered at the largest size (fluid font size via `clamp`), highlighted with a ring and a text marker (not colour alone); other players are compact (name, remaining, sets/legs won). Under the active score: **darts thrown in this leg, 3-dart avg in this leg, 3-dart avg of the whole match so far (pooled over all legs), last score** (X01). Inactive players show the same four stats in a compact form. **With 3+ players** the waiting players are one line each (name, checkout route if the row is wide enough, sets/legs won, remaining) and the four stats appear only for the active player.
    - **Checkout route (X01):** whenever a player's remaining score can be finished in 3 darts under the game's out rule (and, before a double-in player is in, opening on a double), one suggested route is shown as dart chips (`T20 T19 D12`, `Bull`), the finishing dart ringed. Active player: under the score; others: in the name row. See 6.2 for how the route is chosen.
 3. Input panel (bottom):
    - X01: value display (a `div`, not an input) with an error line (`role="alert"`), then a 3x4 keypad: `1-9`, backspace, `0`, OK; an Undo button sits next to the display. Max 3 digits.
@@ -533,7 +533,7 @@ Layout (top to bottom, fixed, no page scroll):
 6. **Leg summary modal:** shows who won the leg (and the set if a set was won), darts and 3-dart avg for the leg, and buttons **Undo** (reopen the leg) and **Next leg**. After the final leg the primary button is **Finish game**, which saves, clears the mirror and navigates to Game detail; Undo remains available until then.
 
 ### 9.4 Game detail screen
-- Header: date, game type + config description, result (winner, sets/legs).
+- Header: date, game type + config description, result (winner, sets/legs). 3+ players: the result is a 2x2 grid; the Details and leg header tables use equal fixed columns so they fit the screen.
 - Tabs:
   1. **Details:** table, rows = stats (7.3), columns = players.
   2. **Legs:** one accordion per leg. Header: leg (and set) number, winner, 3-dart avg, first 9 avg, darts thrown (per player). Body: score history table, one group of columns per player with `Remaining` and `Scored` (X01), rows by round. Horizontal scroll inside the table only if more than 2 players. Cricket body shows marks hit and points per round.
@@ -551,7 +551,7 @@ Two tabs: **All-time stats** and **Game history**.
 - Empty states for no data.
 
 **Game history:**
-- Compact list, newest first: date, type and config description, players with result ("Alice 3-1 Bob", winner marked with an icon and bold, not just colour), delete button per row.
+- Compact list, newest first: date, type and config description, players with result ("Alice 3-1 Bob", winner marked with an icon and bold, not just colour; with 3+ players a two-column grid, winner first), delete button per row.
 - Tap a row opens Game detail. Delete opens a confirmation modal; on confirm remove from DB and refresh both tabs.
 - **Filters** (bottom sheet with chips; active count badge on the filter button; clear all): game type, date range, players (multi), number of players, match format (sets on/off, first-to/best-of, values), plus each type's `filterFields` (X01: start score, in rule, out rule; cricket: variant).
 - JSON **Export** and **Import** buttons live at the bottom of this screen (see 10).
@@ -662,9 +662,10 @@ Each milestone ends with `pnpm test` green (run in the container); milestones 1-
 17. **Undo from a freshly started leg** (X01 and cricket) discards the empty leg and removes the previous leg's winning input in one tap (2026-11-09).
 18. **Cricket undo is dart by dart:** once the pending turn is empty, undo reopens the previous turn minus its last dart, including misses filled in by "Next player" (2026-11-10).
 19. **Cricket marks (MPR, total marks):** only marks that close a number or score points count; marks on a dead number do not (2026-11-10).
+20. **Up to 4 players** (`MAX_PLAYERS = 4`, 2026-12-02). No stored-format change. 3+ player layouts: one-line waiting seats in X01, narrow cricket columns without MPR, 2x2 game detail result, history rows as a grid with the winner first (9.3-9.5).
 
 Anything not covered here or elsewhere in this plan: ask the user.
 
 ## 15. Out of scope (for now)
 
-Player renaming/deletion, more than 2 players (architecture must allow it via `MAX_PLAYERS`), more game types, cloud sync, sound/haptics, localisation (UI is English; dates formatted with `Intl`), master-out, per-dart X01 input.
+Player renaming/deletion, more than 4 players (architecture must allow it via `MAX_PLAYERS`), more game types, cloud sync, sound/haptics, localisation (UI is English; dates formatted with `Intl`), master-out, per-dart X01 input.

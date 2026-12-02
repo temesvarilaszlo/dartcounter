@@ -34,8 +34,9 @@ test('the default form is invalid until names are entered', () => {
 
 test('validation covers duplicates, player count, match format and type fields', () => {
   assert.deepEqual(validateForm(x01, withPlayers(x01, 'Alice', ' alice ')).playerErrors, [null, 'Name already used in this game']);
-  assert.equal(validateForm(x01, withPlayers(x01)).errors.players, 'Choose 1 to 2 players');
-  assert.equal(validateForm(x01, withPlayers(x01, 'A', 'B', 'C')).errors.players, 'Choose 1 to 2 players');
+  assert.equal(validateForm(x01, withPlayers(x01)).errors.players, 'Choose 1 to 4 players');
+  assert.equal(validateForm(x01, withPlayers(x01, 'A', 'B', 'C', 'D')).ok, true);
+  assert.equal(validateForm(x01, withPlayers(x01, 'A', 'B', 'C', 'D', 'E')).errors.players, 'Choose 1 to 4 players');
   const form = withPlayers(x01, 'Alice');
   const bad = {
     ...form,
@@ -64,12 +65,12 @@ test('lastConfig round-trip keeps players, their order and the whole setup', () 
 test('restoring keeps what is usable and defaults the rest', () => {
   assert.deepEqual(restoreForm(x01, null), defaultForm(x01));
   const restored = restoreForm(x01, {
-    players: [{ name: '  Cid ' }, { name: '' }, null, { name: 'Dee' }, { name: 'Eve' }],
+    players: [{ name: '  Cid ' }, { name: '' }, null, { name: 'Dee' }, { name: 'Eve' }, { name: 'Fay' }, { name: 'Gus' }],
     sets: { enabled: true },
     legs: { format: { mode: 'bestOf', value: 4 } },
     typeConfig: { startScore: 5000, inRule: 'double', outRule: 'master' },
   });
-  assert.deepEqual(restored.players, named('Cid', 'Dee'));
+  assert.deepEqual(restored.players, named('Cid', 'Dee', 'Eve', 'Fay'));
   assert.deepEqual(restored.sets, defaultForm(x01).sets);
   assert.deepEqual(restored.legs, defaultForm(x01).legs);
   assert.deepEqual(restored.typeConfig, { startScore: 501, inRule: 'double', outRule: 'double' });
@@ -107,17 +108,18 @@ test('rematch: same setup with the player order rotated by one', () => {
   const alice = player('a', 'Alice');
   const bob = player('b', 'Bob');
   const carol = player('c', 'Carol');
+  const dave = player('d', 'Dave');
   const game = {
     config: {
-      playerIds: ['a', 'b', 'c'],
+      playerIds: ['a', 'b', 'c', 'd'],
       startingPlayerIndex: 0,
       sets: { enabled: true, format: { mode: 'bestOf', value: 3 }, legsToWinSet: 2 },
       legs: { format: { mode: 'firstTo', value: 1 } },
       typeConfig: { startScore: 777, inRule: 'double', outRule: 'straight' },
     },
   };
-  const form = rematchForm(x01, game, [carol, alice, bob]);
-  assert.deepEqual(form.players, named('Bob', 'Carol', 'Alice').slice(0, form.players.length));
+  const form = rematchForm(x01, game, [carol, alice, dave, bob]);
+  assert.deepEqual(form.players, named('Bob', 'Carol', 'Dave', 'Alice'));
   assert.deepEqual(form.sets, game.config.sets);
   assert.deepEqual(form.typeConfig, game.config.typeConfig);
   assert.deepEqual(rematchForm(x01, { config: { ...game.config, playerIds: ['a', 'b'] } }, [alice, bob]).players, named('Bob', 'Alice'));

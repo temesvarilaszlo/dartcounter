@@ -247,6 +247,29 @@ test('solo game: one player plays every turn', () => {
   assert.equal(session.finish().result.winnerId, 'p-a');
 });
 
+test('four players: turns rotate through every seat, legs rotate the starter, undo and finish work', () => {
+  const session = newX01Session({ ...QUICK, players: 4, legs: { mode: 'firstTo', value: 2 } });
+  assert.deepEqual(remaining(session.state), [101, 101, 101, 101]);
+  play(session, [60, 20, 0, 100]);
+  assert.equal(session.state.currentPlayerIndex, 0);
+  assert.deepEqual(remaining(session.state), [41, 81, 101, 1]);
+  play(session, [0, 81]);
+  assert.equal(session.state.phase, 'legComplete');
+  session.startNextLeg();
+  assert.equal(session.state.currentPlayerIndex, 1);
+  play(session, [0, 0, 101]);
+  session.undo();
+  assert.equal(session.state.currentPlayerIndex, 3);
+  play(session, [0]);
+  assert.equal(session.state.currentPlayerIndex, 0);
+  play(session, [0, 101]);
+  assertLogConsistent(session);
+  assert.equal(session.state.phase, 'gameComplete');
+  const record = session.finish();
+  assert.equal(record.result.winnerId, 'p-b');
+  assert.deepEqual(record.result.legsWon, { 'p-a': 0, 'p-b': 2, 'p-c': 0, 'p-d': 0 });
+});
+
 test('default clock and id generator are used when none are injected', () => {
   const session = GameSession.create('x01', x01Config(QUICK), x01Registry());
   assert.match(session.startedAt, /^\d{4}-\d\d-\d\dT/);

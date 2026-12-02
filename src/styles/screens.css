@@ -633,6 +633,49 @@
   }
 }
 
+/* 3+ players: a waiting seat is one line. The route only shows when the row is
+   wide enough to keep the name readable next to it. */
+.seat[data-compact] {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+
+.seat[data-compact] .seat__head {
+  flex: 1;
+  align-items: center;
+}
+
+.seat[data-compact] .seat__score {
+  min-width: 2.2ch;
+  font-size: var(--text-xl);
+  text-align: right;
+}
+
+@container (max-width: 19rem) {
+  .seat[data-compact] .route {
+    display: none;
+  }
+}
+
+/* Short screens: tighter one-line seats leave the active panel room for its stats. */
+@media (max-height: 600px) {
+  .scoreboard:has(.seat[data-compact]) {
+    gap: var(--space-1);
+  }
+
+  .seat[data-compact] {
+    padding-block: 0;
+  }
+
+  .seat[data-compact] .seat__score {
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+}
+
 /* Cricket scoreboard: marks | number | marks, rows share the height left over. */
 .cricket {
   display: grid;
@@ -690,6 +733,25 @@
   white-space: nowrap;
 }
 
+.cricket__head[data-narrow] {
+  padding-inline: var(--space-1);
+}
+
+.cricket__head[data-narrow] .cricket__name {
+  font-size: var(--text-sm);
+}
+
+.cricket__head[data-narrow][data-active] .cricket__name {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--board-white);
+  color: var(--board-black);
+}
+
+.cricket__head[data-narrow] .cricket__points {
+  margin-top: var(--space-1);
+}
+
 .cricket__points {
   color: var(--board-white);
   font-family: var(--font-display);
@@ -701,6 +763,23 @@
 .cricket__meta {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Short screens: a smaller narrow header leaves the seven rows their height. */
+@media (max-height: 600px) {
+  .cricket__head[data-narrow] {
+    padding-top: var(--space-1);
+  }
+
+  .cricket__head[data-narrow] .cricket__points {
+    margin-top: 0;
+    font-size: clamp(1.5rem, 5dvh, 2rem);
+  }
+
+  .cricket__head[data-narrow] .cricket__meta {
+    font-size: 0.6875rem;
+    line-height: 1.15;
+  }
 }
 
 .cricket__marks {
@@ -910,6 +989,12 @@
   min-width: 0;
 }
 
+.result[data-wide] .result__players {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
+}
+
 .result[data-seats='2'] .result__player:last-child {
   align-items: flex-end;
   text-align: right;
@@ -1028,6 +1113,18 @@
   font-size: var(--text-lg);
 }
 
+.stat-table[data-wide] {
+  table-layout: fixed;
+}
+
+.stat-table[data-wide] :is(thead td, th[scope='row']) {
+  width: 5.5rem;
+}
+
+.stat-table[data-wide] td {
+  font-size: var(--text-md);
+}
+
 /* Legs accordion */
 .legs {
   display: flex;
@@ -1086,6 +1183,14 @@
 
 .leg__summary .stat-table td {
   font-size: var(--text-md);
+}
+
+.leg__summary .stat-table[data-wide] :is(thead td, th[scope='row']) {
+  width: 4.5rem;
+}
+
+.leg__summary .stat-table[data-wide] td {
+  font-size: var(--text-sm);
 }
 
 .leg__body {
@@ -1364,6 +1469,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
+}
+
+.game-row__score[data-wide] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
 }
 
 .game-row__player {

@@ -35,6 +35,11 @@ test('three players rotate through all seats', () => {
   assert.deepEqual(starters(config, [0, 1, 2, 0]), [0, 1, 2, 0, 1]);
 });
 
+test('four players rotate through all seats', () => {
+  const config = matchConfig({ players: 4, legs: { mode: 'firstTo', value: 5 } });
+  assert.deepEqual(starters(config, [0, 1, 2, 3, 0]), [0, 1, 2, 3, 0, 1]);
+});
+
 test('with sets each set is opened by the next player, whoever started the last leg', () => {
   const config = matchConfig({ sets: { format: { mode: 'firstTo', value: 3 }, legsToWinSet: 2 } });
   // Set 1 ends after 2 legs (last leg started by B): set 2 opened by B.
@@ -48,6 +53,17 @@ test('with sets each set is opened by the next player, whoever started the last 
 test('with sets and three players the set opener rotates through all seats', () => {
   const config = matchConfig({ players: 3, sets: { format: { mode: 'firstTo', value: 3 }, legsToWinSet: 1 } });
   assert.deepEqual(starters(config, [0, 1]), [0, 1, 2]);
+});
+
+test('with sets and four players each set is opened by the next seat and rotates inside the set', () => {
+  const config = matchConfig({ players: 4, sets: { format: { mode: 'firstTo', value: 3 }, legsToWinSet: 2 } });
+  // Set 1: A, B, C start; set 2 is opened by B whoever started the last leg.
+  assert.deepEqual(starters(config, [0, 1, 0]), [0, 1, 2, 1]);
+  // Set 2: B, C, D, A; set 3 is opened by C.
+  assert.deepEqual(starters(config, [0, 1, 0, 3, 2, 1, 1]), [0, 1, 2, 1, 2, 3, 0, 2]);
+  const progress = matchProgress(config, [0, 1, 0, 3, 2, 1, 1]);
+  assert.deepEqual(progress.setsWon, [1, 1, 0, 0]);
+  assert.deepEqual(progress.legsWonTotal, [2, 3, 1, 1]);
 });
 
 test('legs without sets: first to N legs wins and counters accumulate', () => {

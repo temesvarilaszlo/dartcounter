@@ -25,7 +25,7 @@ test('validateConfig accepts a valid config and reports every bad field', () => 
   assert.deepEqual(validateConfig(x01Config({ startScore: 2 })).ok, true);
   assert.deepEqual(validateConfig(x01Config({ startScore: 1001 })).ok, true);
 
-  const { ok, errors } = validateConfig(x01Config({ startScore: 1002, inRule: 'triple', outRule: 'master', players: 3 }));
+  const { ok, errors } = validateConfig(x01Config({ startScore: 1002, inRule: 'triple', outRule: 'master', players: 5 }));
   assert.equal(ok, false);
   assert.deepEqual(Object.keys(errors).sort(), ['inRule', 'outRule', 'players', 'startScore']);
   assert.equal(validateConfig(x01Config({ startScore: 1 })).errors.startScore, 'Start score must be 2 to 1001');

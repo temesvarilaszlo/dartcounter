@@ -63,13 +63,15 @@ function allTimePanel(vm, handlers) {
       ]);
 }
 
+// Two players read as a score line ("Alice 3 – Bob 1"); more go in a two-column grid, winner first.
 function historyRow(row, handlers) {
+  const dashed = row.players.length <= 2;
   return el('li', { class: 'game-row' },
     el('a', { class: 'game-row__link', href: `#/games/${encodeURIComponent(row.id)}` },
       el('span', { class: 'game-row__meta' }, el('span', {}, row.date), el('span', {}, row.description)),
-      el('span', { class: 'game-row__score' },
+      el('span', { class: 'game-row__score', 'data-wide': dashed ? null : '' },
         row.players.map((p, i) => [
-          i > 0 ? el('span', { class: 'game-row__dash', 'aria-hidden': 'true' }, '–') : null,
+          dashed && i > 0 ? el('span', { class: 'game-row__dash', 'aria-hidden': 'true' }, '–') : null,
           el('span', { class: 'game-row__player', 'data-winner': p.winner ? '' : null },
             p.winner ? el('span', { class: 'game-row__trophy', html: WINNER, role: 'img', 'aria-label': 'Winner' }) : null,
             el('span', { class: 'game-row__name' }, p.name),

@@ -99,6 +99,31 @@ test('cut-throat: a player can win on somebody else\'s dart', () => {
   assert.equal(findWinner(players, 0, 'cutThroat'), 1);
 });
 
+test('cut-throat with four players: points go only to opponents still open', () => {
+  const players = createPlayers(4);
+  throwAll(players, 1, 'T20', 'cutThroat');
+  throwAll(players, 0, 'T20 T20', 'cutThroat');
+  assert.deepEqual(players.map((p) => p.points), [0, 0, 60, 60]);
+  throwAll(players, 2, 'T20', 'cutThroat');
+  throwAll(players, 0, 'S20', 'cutThroat');
+  assert.deepEqual(players.map((p) => p.points), [0, 0, 60, 80]);
+  throwAll(players, 3, 'T20', 'cutThroat');
+  throwAll(players, 0, 'S20', 'cutThroat');
+  assert.deepEqual(players.map((p) => p.points), [0, 0, 60, 80], 'dead number scores nothing');
+});
+
+test('regular with four players: the closer must have at least the most points (a tie wins)', () => {
+  const players = createPlayers(4);
+  closeAll(players[2]);
+  players[0].points = 40;
+  players[1].points = 25;
+  players[2].points = 40;
+  players[3].points = 0;
+  assert.equal(findWinner(players, 0, 'regular'), 2);
+  players[1].points = 41;
+  assert.equal(findWinner(players, 0, 'regular'), null);
+});
+
 test('nobody wins while numbers are open', () => {
   assert.equal(findWinner(createPlayers(2), 0, 'regular'), null);
 });

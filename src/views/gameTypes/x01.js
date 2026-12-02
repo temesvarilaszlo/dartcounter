@@ -31,18 +31,26 @@ function note(seat) {
 }
 
 // seats: [{ name, active, row, won }] in throw order; `row` comes from type.scoreboard.
+// With more than two players the waiting seats shrink to one line (name, route,
+// legs, remaining) so the active panel keeps enough height for the big score.
 export function scoreboard(seats) {
+  const compact = seats.length > 2;
   return el('ol', { class: 'scoreboard', 'data-seats': String(seats.length) },
-    seats.map((seat) => el('li', { class: 'seat', 'data-active': seat.active ? '' : null, 'aria-current': seat.active ? 'true' : null },
+    seats.map((seat) => {
+      const oneLine = compact && !seat.active;
+      return el('li', {
+        class: 'seat', 'data-active': seat.active ? '' : null, 'data-compact': oneLine ? '' : null, 'aria-current': seat.active ? 'true' : null,
+      },
       el('div', { class: 'seat__head' },
         el('span', { class: 'seat__name' }, seat.name),
         seat.active ? el('span', { class: 'seat__marker' }, 'To throw') : null,
         !seat.active && seat.row.checkout ? checkoutRoute(seat.row.checkout) : null,
         el('span', { class: 'seat__won' }, seat.won)),
       el('div', { class: 'seat__score', 'aria-label': `${seat.name}: ${seat.row.remaining} left` }, String(seat.row.remaining)),
-      note(seat),
-      el('dl', { class: 'seat__stats' },
-        stats(seat.row).map((s) => el('div', {}, el('dt', {}, s.label), el('dd', {}, s.value)))))));
+      oneLine ? null : note(seat),
+      oneLine ? null : el('dl', { class: 'seat__stats' },
+        stats(seat.row).map((s) => el('div', {}, el('dt', {}, s.label), el('dd', {}, s.value)))));
+    }));
 }
 
 // Keypad panel. Returns the element plus setEntry() so typing never rebuilds the screen.

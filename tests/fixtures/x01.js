@@ -2,7 +2,7 @@ import { createRegistry } from '../../src/model/gameTypes/registry.js';
 import { x01 } from '../../src/model/gameTypes/x01/index.js';
 import { GameSession } from '../../src/model/session.js';
 
-export const PLAYER_IDS = ['p-a', 'p-b', 'p-c'];
+export const PLAYER_IDS = ['p-a', 'p-b', 'p-c', 'p-d', 'p-e'];
 
 export function sequentialIds(prefix = 'id') {
   let n = 0;

@@ -87,6 +87,14 @@ test('three players rotate turns and the next leg is started by the next seat', 
   assert.equal(session.state.currentPlayerIndex, 1);
 });
 
+test('four-player cut-throat plays through to the closer with the lowest points', () => {
+  const session = newCricketSession({ variant: 'cutThroat', players: 4 });
+  throwTurns(session, ['T20 T20 M', '', '', '', 'T19 T18 T17', '', '', '', 'T16 T15 D25', '', '', '', 'S25']);
+  assert.deepEqual(session.state.leg.players.map((p) => p.points), [0, 60, 60, 60]);
+  assert.equal(session.state.phase, 'gameComplete');
+  assert.equal(session.finish().result.winnerId, 'p-a');
+});
+
 test('evaluateInput validates a dart', () => {
   const session = newCricketSession();
   assert.deepEqual(session.evaluateInput(dart('T20')), { valid: true });

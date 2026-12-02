@@ -3,9 +3,9 @@ import { tabs } from '../components/tabs.js';
 
 const TABS = [{ id: 'details', label: 'Details' }, { id: 'legs', label: 'Legs' }];
 
-// Rows = stats, columns = players.
+// Rows = stats, columns = players. Wide (3+ players): equal fixed columns so it fits the screen.
 function statsTable(names, rows) {
-  return el('table', { class: 'stat-table' },
+  return el('table', { class: 'stat-table', 'data-wide': names.length > 2 ? '' : null },
     el('thead', {}, el('tr', {},
       el('td', {}),
       names.map((name) => el('th', { scope: 'col' }, name)))),
@@ -33,7 +33,9 @@ export function renderGameDetail(root, vm, parts, handlers) {
         el('a', { class: 'back-link', href: '#/stats?tab=history' }, '‹ History'),
         el('h1', { class: 'screen__title' }, vm.title),
         el('p', { class: 'detail__date' }, vm.date)),
-      el('section', { class: 'result', 'aria-label': 'Result', 'data-seats': String(vm.players.length) },
+      el('section', {
+        class: 'result', 'aria-label': 'Result', 'data-seats': String(vm.players.length), 'data-wide': vm.players.length > 2 ? '' : null,
+      },
         el('p', { class: 'result__unit' }, vm.unit),
         el('ol', { class: 'result__players' },
           vm.players.map((p) => el('li', { class: 'result__player', 'data-winner': p.winner ? '' : null },

@@ -10,11 +10,12 @@ test('a valid common config has no errors', () => {
 });
 
 test('player count is limited by MAX_PLAYERS and players must be distinct', () => {
-  assert.equal(validateCommonConfig({ ...matchConfig(), playerIds: [] }).players, 'Choose 1 to 2 players');
-  assert.equal(validateCommonConfig(matchConfig({ players: 3 })).players, 'Choose 1 to 2 players');
-  assert.deepEqual(validateCommonConfig(matchConfig({ players: 3 }), 3), {});
+  assert.equal(validateCommonConfig({ ...matchConfig(), playerIds: [] }).players, 'Choose 1 to 4 players');
+  assert.deepEqual(validateCommonConfig(matchConfig({ players: 4 })), {});
+  assert.equal(validateCommonConfig(matchConfig({ players: 5 })).players, 'Choose 1 to 4 players');
+  assert.deepEqual(validateCommonConfig(matchConfig({ players: 5 }), 5), {});
   assert.equal(validateCommonConfig({ ...matchConfig(), playerIds: ['a', 'a'] }).players, 'Each player can only play once');
-  assert.equal(validateCommonConfig({ ...matchConfig(), playerIds: undefined }).players, 'Choose 1 to 2 players');
+  assert.equal(validateCommonConfig({ ...matchConfig(), playerIds: undefined }).players, 'Choose 1 to 4 players');
 });
 
 test('the first player in the list always throws first', () => {

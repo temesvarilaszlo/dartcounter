@@ -105,12 +105,13 @@ export class StatsController {
         const type = registry.get(game.type);
         const score = scoreLine(game);
         const solo = score.players.length === 1;
+        const players = score.players.map((p) => ({ name: this.playerName(p.id), count: p.count, winner: p.winner && !solo }));
         return {
           id: game.id,
           date: formatDate(game.finishedAt),
           description: `${type.label} ${type.describeConfig(game.config)}`,
           unit: score.unit,
-          players: score.players.map((p) => ({ name: this.playerName(p.id), count: p.count, winner: p.winner && !solo })),
+          players: players.length > 2 ? [...players.filter((p) => p.winner), ...players.filter((p) => !p.winner)] : players,
         };
       }),
     };

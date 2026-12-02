@@ -43,6 +43,7 @@ const GAMES = [
   ], local(2026, 10, 8, 12, 0)),
 ];
 
+const QUICK_STRAIGHT = { startScore: 101, outRule: 'straight' };
 const ids = (games) => games.map((g) => g.id);
 const only = (filters) => ids(filterGames(GAMES, filters));
 
@@ -126,6 +127,20 @@ test('type, players (all selected must play) and number of players', () => {
   assert.deepEqual(only({ playerIds: ['c'] }), []);
   assert.deepEqual(only({ playerCounts: [1] }), ['solo501']);
   assert.deepEqual(only({ playerCounts: [1, 2] }).length, 4);
+});
+
+test('four-player games: played by everyone, won only by the winner, filtered by count and players', () => {
+  const dave = player('d', 'Dave');
+  const four = x01Game('four', ['a', 'b', 'c', 'd'], { ...QUICK_STRAIGHT, players: 4 }, [[0, 0, 101]], local(2026, 10, 11));
+  const games = [four, ...GAMES];
+  assert.equal(allTimeStats(games, registry, 'x01', 'c').gamesWon, 1);
+  assert.equal(allTimeStats(games, registry, 'x01', 'c').gamesPlayed, 1);
+  assert.equal(allTimeStats(games, registry, 'x01', 'd').gamesWon, 0);
+  assert.equal(allTimeStats(games, registry, 'x01', 'a').gamesPlayed, 4);
+  assert.deepEqual(ids(filterGames(games, { playerCounts: [4] })), ['four']);
+  assert.deepEqual(ids(filterGames(games, { playerIds: ['c', 'd'] })), ['four']);
+  assert.deepEqual(filterOptions(games, [], registry).playerCounts.map((o) => o.value), [1, 2, 4]);
+  assert.deepEqual(rankPlayers(games, [dave, carol, bob, alice], 'x01').map((p) => p.name), ['Alice', 'Bob', 'Carol', 'Dave']);
 });
 
 test('match format: sets on/off, mode and value of the deciding format', () => {

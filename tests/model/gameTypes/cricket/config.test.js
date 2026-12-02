@@ -10,8 +10,8 @@ test('regular is the default variant', () => {
 
 test('validateConfig checks the variant and the common fields', () => {
   assert.deepEqual(validateConfig(cricketConfig()), { ok: true, errors: {} });
-  assert.deepEqual(validateConfig(cricketConfig({ variant: 'mickeyMouse', players: 3 })).errors, {
-    players: 'Choose 1 to 2 players',
+  assert.deepEqual(validateConfig(cricketConfig({ variant: 'mickeyMouse', players: 5 })).errors, {
+    players: 'Choose 1 to 4 players',
     variant: 'Choose a variant',
   });
 });

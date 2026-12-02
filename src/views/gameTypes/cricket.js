@@ -33,16 +33,23 @@ export function dartLabel(dart) {
   return `${['', '', 'D', 'T'][dart.m]}${dart.n}`;
 }
 
-function playerHead(seat) {
-  return el('div', { class: 'cricket__head', 'data-active': seat.active ? '' : null, 'aria-current': seat.active ? 'true' : null },
-    el('span', { class: 'cricket__name' }, seat.name),
-    el('span', { class: 'seat__marker', 'aria-hidden': seat.active ? null : 'true', 'data-hidden': seat.active ? null : '' }, 'To throw'),
-    el('span', { class: 'cricket__points', 'aria-label': `${seat.row.points} points` }, String(seat.row.points)),
-    el('span', { class: 'cricket__meta' }, `${seat.won}, MPR ${formatDecimal(seat.row.mpr)}`));
+// Narrow columns (3+ players) have no room for the "To throw" pill or MPR: the
+// active name itself turns into the pill and MPR stays in the leg summary.
+function playerHead(seat, narrow) {
+  return el('div', {
+    class: 'cricket__head', 'data-active': seat.active ? '' : null, 'data-narrow': narrow ? '' : null, 'aria-current': seat.active ? 'true' : null,
+  },
+  el('span', { class: 'cricket__name' }, seat.name),
+  narrow
+    ? el('span', { class: 'visually-hidden' }, seat.active ? ' to throw' : '')
+    : el('span', { class: 'seat__marker', 'aria-hidden': seat.active ? null : 'true', 'data-hidden': seat.active ? null : '' }, 'To throw'),
+  el('span', { class: 'cricket__points', 'aria-label': `${seat.row.points} points` }, String(seat.row.points)),
+  el('span', { class: 'cricket__meta' }, narrow ? seat.won : `${seat.won}, MPR ${formatDecimal(seat.row.mpr)}`));
 }
 
 // Classic layout for two: marks | number | marks. Otherwise the number comes first.
 export function scoreboard(seats, board) {
+  const narrow = seats.length > 2;
   const columns = seats.length === 2 ? [0, 'number', 1] : ['number', ...seats.keys()];
   const cell = (column, number) => {
     if (column !== 'number') {
@@ -54,10 +61,10 @@ export function scoreboard(seats, board) {
       number.dead ? el('span', { class: 'visually-hidden' }, ' closed by everyone') : null);
   };
   return el('div', {
-    class: 'cricket', role: 'table', 'aria-label': 'Scoreboard', style: `--columns: ${columns.map((c) => (c === 'number' ? '3.5rem' : '1fr')).join(' ')}`,
+    class: 'cricket', role: 'table', 'aria-label': 'Scoreboard', style: `--columns: ${columns.map((c) => (c === 'number' ? '3.5rem' : 'minmax(0, 1fr)')).join(' ')}`,
   },
   el('div', { class: 'cricket__row cricket__row--head', role: 'row' },
-    columns.map((column) => (column === 'number' ? el('div', { role: 'columnheader' }) : el('div', { role: 'columnheader' }, playerHead(seats[column]))))),
+    columns.map((column) => (column === 'number' ? el('div', { role: 'columnheader' }) : el('div', { role: 'columnheader' }, playerHead(seats[column], narrow))))),
   board.numbers.map((number) => el('div', { class: 'cricket__row', 'data-dead': number.dead ? '' : null, role: 'row' },
     columns.map((column) => cell(column, number)))));
 }

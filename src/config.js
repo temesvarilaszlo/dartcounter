@@ -1,4 +1,4 @@
-export const MAX_PLAYERS = 2;
+export const MAX_PLAYERS = 4;
 
 export const STORAGE_KEYS = {
   activeGame: 'dartcounter.activeGame.v1',
