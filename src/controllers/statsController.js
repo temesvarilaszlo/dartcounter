@@ -1,6 +1,7 @@
 import {
-  activeFilterCount, allTimeStats, datePresets, emptyFilters, filterGames, filterOptions, rankPlayers,
+  activeFilterCount, allTimeStats, datePresets, emptyFilters, filterGames, filterOptions, paginate, rankPlayers,
 } from '../model/statsService.js';
+import { HISTORY_PAGE_SIZES } from '../config.js';
 import { scoreLine } from '../model/gameDetail.js';
 import { buildExport, exportFileName, parseBackup, planImport } from '../model/persistence/backup.js';
 import { renderFilterSheet, renderStats } from '../views/screens/statsView.js';
@@ -36,12 +37,13 @@ function sectionModel(section, stats) {
   };
 }
 
-// The tab, game type, player and filters survive leaving the screen, so coming
+// The tab, game type, player, filters and history page survive leaving the screen, so coming
 // back from a game's detail lands where the user left off.
 export class StatsController {
   constructor(ctx) {
     this.ctx = ctx;
     this.filters = emptyFilters();
+    this.page = 1;
     this.typeId = null;
     this.playerId = null;
     this.games = [];
@@ -96,12 +98,22 @@ export class StatsController {
     const { registry } = this.ctx;
     const shown = filterGames(this.games, this.filters);
     const filterCount = activeFilterCount(this.filters);
+    const pageSize = this.ctx.historyPageSize.get();
+    const page = paginate(shown, this.page, pageSize);
+    this.page = page.page;
     return {
       total: this.games.length,
       filterCount,
       countText: filterCount ? `${shown.length} of ${plural(this.games.length, 'game')}` : plural(shown.length, 'game'),
       empty: this.games.length ? 'No games match these filters.' : 'No finished games yet. Games appear here once they are finished.',
-      rows: shown.map((game) => {
+      pager: shown.length > HISTORY_PAGE_SIZES[0] ? {
+        rangeText: `${page.from}–${page.to} of ${shown.length}`,
+        canPrev: page.page > 1,
+        canNext: page.page < page.pageCount,
+        sizes: HISTORY_PAGE_SIZES.map((size) => ({ value: size, label: String(size) })),
+        pageSize,
+      } : null,
+      rows: page.items.map((game) => {
         const type = registry.get(game.type);
         const score = scoreLine(game);
         const solo = score.players.length === 1;
@@ -145,6 +157,16 @@ export class StatsController {
         this.render();
       },
       onDelete: (id) => this.confirmDelete(id),
+      onPage: (step) => {
+        this.page += step;
+        this.render();
+        this.ctx.root.scrollTop = 0;
+      },
+      onPageSize: (size) => {
+        this.ctx.historyPageSize.set(size);
+        this.page = 1;
+        this.render();
+      },
       onOpenFilters: () => this.openFilters(),
       onClearFilters: () => this.updateFilters(emptyFilters()),
       onExport: () => this.exportBackup(),
@@ -222,6 +244,7 @@ export class StatsController {
 
   updateFilters(filters) {
     this.filters = filters;
+    this.page = 1;
     this.render();
     this.renderSheet();
   }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createActiveGameStore, createLastConfigStore } from '../../../src/model/persistence/activeGameStore.js';
+import { createActiveGameStore, createHistoryPageSizeStore, createLastConfigStore } from '../../../src/model/persistence/activeGameStore.js';
 import { memoryStorage } from '../../fixtures/persistence.js';
 import { newX01Session, play } from '../../fixtures/x01.js';
 
@@ -68,5 +68,20 @@ test('unreadable lastConfig means no prefill and is overwritten on the next save
     assert.equal(store.get('x01'), null, text);
     store.set('x01', { a: 1 });
     assert.deepEqual(store.get('x01'), { a: 1 });
+  }
+});
+
+test('history page size defaults to 20 and remembers an offered size', () => {
+  const storage = memoryStorage();
+  assert.equal(createHistoryPageSizeStore(storage).get(), 20);
+  createHistoryPageSizeStore(storage).set(50);
+  assert.equal(createHistoryPageSizeStore(storage).get(), 50);
+  assert.equal(storage.getItem('dartcounter.historyPageSize.v1'), '50');
+});
+
+test('unreadable or unoffered history page sizes fall back to 20', () => {
+  for (const text of ['{oops', 'null', '"10"', '15', '0']) {
+    const storage = memoryStorage({ 'dartcounter.historyPageSize.v1': text });
+    assert.equal(createHistoryPageSizeStore(storage).get(), 20, text);
   }
 });

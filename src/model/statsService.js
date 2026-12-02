@@ -47,6 +47,16 @@ export function filterGames(games, filters) {
   return games.filter((game) => matches(game, f));
 }
 
+// One page of a list; `page` is 1-based and clamped into range, so a page that
+// emptied (after a delete or a narrower filter) falls back to the last one.
+export function paginate(items, page, pageSize) {
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+  const current = Math.min(Math.max(1, page), pageCount);
+  const start = (current - 1) * pageSize;
+  const pageItems = items.slice(start, start + pageSize);
+  return { items: pageItems, page: current, pageCount, from: pageItems.length ? start + 1 : 0, to: start + pageItems.length };
+}
+
 // Quick date ranges for the filter sheet, ending today (local days).
 export function datePresets(now) {
   const today = localDay(now);

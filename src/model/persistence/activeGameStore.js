@@ -1,4 +1,6 @@
-import { SCHEMA_VERSION, STORAGE_KEYS } from '../../config.js';
+import {
+  DEFAULT_HISTORY_PAGE_SIZE, HISTORY_PAGE_SIZES, SCHEMA_VERSION, STORAGE_KEYS,
+} from '../../config.js';
 
 // `storage` is anything with getItem/setItem/removeItem (localStorage in the
 // browser, a Map-backed fake in tests).
@@ -52,5 +54,16 @@ export function createLastConfigStore(storage, key = STORAGE_KEYS.lastConfig) {
       const byType = { ...readAll(), [typeId]: config };
       storage.setItem(key, JSON.stringify({ schemaVersion: SCHEMA_VERSION, byType }));
     },
+  };
+}
+
+// Games per page in the history list. Anything but an offered size means the default.
+export function createHistoryPageSizeStore(storage, key = STORAGE_KEYS.historyPageSize) {
+  return {
+    get() {
+      const { value } = readJson(storage, key);
+      return HISTORY_PAGE_SIZES.includes(value) ? value : DEFAULT_HISTORY_PAGE_SIZE;
+    },
+    set: (size) => storage.setItem(key, JSON.stringify(size)),
   };
 }

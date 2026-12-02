@@ -100,7 +100,7 @@ dartcounter/
         cricket/
           index.js  config.js  rules.js  replay.js  stats.js
       session.js              (GameSession: create/restore/submit/undo/finish)
-      statsService.js         (all-time aggregation, history filters)
+      statsService.js         (all-time aggregation, history filters, pagination)
       persistence/
         idb.js                (tiny promise wrapper over IndexedDB)
         gameRepository.js     (IDB implementation)
@@ -294,6 +294,7 @@ Key `dartcounter.activeGame.v1`:
 - On launch, if present and parseable, the main menu shows a **Resume / Discard** modal. Corrupt data is discarded with a toast.
 - While a mirror exists, the main menu also shows a persistent **Resume game** card (so dismissing the modal never loses the game). Starting a new game while a mirror exists asks for confirmation before discarding it.
 - Also stored: `dartcounter.lastConfig.v1` (last used pre-game config per game type, **including the players and their order**, used to prefill the pre-game screen).
+- Also stored: `dartcounter.historyPageSize.v1` (games per page in the history list, a bare number; anything other than an offered size falls back to 20). A UI preference, not part of the export.
 
 ### 4.4 Players
 
@@ -557,6 +558,7 @@ Two tabs: **All-time stats** and **Game history**.
   - Solo: name and count. 3+ players: a two-column grid, winner first, the trophy after the winner's score.
 - Tap a row opens Game detail. Delete opens a confirmation modal; on confirm remove from DB and refresh both tabs.
 - **Filters** (bottom sheet with chips; active count badge on the filter button; clear all): game type, date range, players (multi), number of players, match format (sets on/off, first-to/best-of, values), plus each type's `filterFields` (X01: start score, in rule, out rule; cricket: variant).
+- **Pagination** (2026-12-02): the filtered list is split into pages, default 20 games per page, selectable 10 / 20 / 50 (`HISTORY_PAGE_SIZES` in `config.js`). Filters, the game count and the filter sheet's "Show N games" always cover every game, not just the current page. A pager under the list shows Newer / "21–40 of 57" / Older and the page-size choice; it is hidden when 10 or fewer games match. The page size is remembered across launches; the current page only while the app is open (it survives opening a game's detail and coming back). Changing a filter or the page size goes back to page 1; a page emptied by a delete falls back to the last page. Paging scrolls back to the top.
 - JSON **Export** and **Import** buttons live at the bottom of this screen (see 10).
 
 ### 9.6 Navbar

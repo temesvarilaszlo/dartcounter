@@ -8,7 +8,7 @@ import { openDatabase } from './model/persistence/idb.js';
 import { createGameRepository } from './model/persistence/gameRepository.js';
 import { createPlayerRepository } from './model/persistence/playerRepository.js';
 import { createMemoryRepositories } from './model/persistence/memoryRepositories.js';
-import { createActiveGameStore, createLastConfigStore } from './model/persistence/activeGameStore.js';
+import { createActiveGameStore, createHistoryPageSizeStore, createLastConfigStore } from './model/persistence/activeGameStore.js';
 import { viewParts } from './views/gameTypes/index.js';
 import { showToast } from './views/components/toast.js';
 
@@ -53,6 +53,7 @@ const ctx = {
   repos: await openRepositories(),
   activeGame: createActiveGame({ store: createActiveGameStore(localStorage), registry }),
   lastConfig: createLastConfigStore(localStorage),
+  historyPageSize: createHistoryPageSizeStore(localStorage),
   // replace: leave the current entry out of the back stack (used when leaving a game).
   navigate: (hash, { replace = false } = {}) => {
     if (window.location.hash === hash) router.resolve();

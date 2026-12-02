@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  activeFilterCount, allTimeStats, datePresets, emptyFilters, filterGames, filterOptions, rankPlayers,
+  activeFilterCount, allTimeStats, datePresets, emptyFilters, filterGames, filterOptions, paginate, rankPlayers,
 } from '../../src/model/statsService.js';
 import { GameSession } from '../../src/model/session.js';
 import { createRegistry } from '../../src/model/gameTypes/registry.js';
@@ -208,4 +208,23 @@ test('date presets end today and start on the right local day', () => {
   const range = ({ dateFrom, dateTo }) => only({ dateFrom, dateTo });
   assert.deepEqual(range(presets[0]), ['cricket']);
   assert.deepEqual(range(presets[1]), ids(GAMES));
+});
+
+test('paginate slices one page and reports its range', () => {
+  const items = Array.from({ length: 45 }, (_, i) => i + 1);
+  assert.deepEqual(paginate(items, 1, 20), { items: items.slice(0, 20), page: 1, pageCount: 3, from: 1, to: 20 });
+  assert.deepEqual(paginate(items, 3, 20), { items: [41, 42, 43, 44, 45], page: 3, pageCount: 3, from: 41, to: 45 });
+  assert.deepEqual(paginate(items, 1, 50), { items, page: 1, pageCount: 1, from: 1, to: 45 });
+  assert.equal(paginate(items.slice(0, 40), 2, 20).pageCount, 2);
+});
+
+test('paginate clamps the page into range', () => {
+  const items = Array.from({ length: 21 }, (_, i) => i);
+  assert.equal(paginate(items, 5, 10).page, 3);
+  assert.equal(paginate(items, 0, 10).page, 1);
+  assert.deepEqual(paginate(items.slice(0, 20), 3, 10).items, items.slice(10, 20));
+});
+
+test('paginate an empty list gives one empty page', () => {
+  assert.deepEqual(paginate([], 2, 20), { items: [], page: 1, pageCount: 1, from: 0, to: 0 });
 });

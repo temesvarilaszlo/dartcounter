@@ -90,6 +90,21 @@ function historyRow(row, handlers) {
     }));
 }
 
+function pager(vm, handlers) {
+  return el('nav', { class: 'pager', 'aria-label': 'Game history pages' },
+    el('div', { class: 'pager__steps' },
+      el('button', {
+        class: 'btn btn--quiet pager__step', type: 'button', disabled: !vm.canPrev, onClick: () => handlers.onPage(-1),
+      }, el('span', { 'aria-hidden': 'true' }, '‹'), 'Newer'),
+      el('p', { class: 'pager__range', 'aria-live': 'polite' }, vm.rangeText),
+      el('button', {
+        class: 'btn btn--quiet pager__step', type: 'button', disabled: !vm.canNext, onClick: () => handlers.onPage(1),
+      }, 'Older', el('span', { 'aria-hidden': 'true' }, '›'))),
+    el('div', { class: 'pager__size' },
+      el('span', { class: 'pager__size-label', 'aria-hidden': 'true' }, 'Per page'),
+      segmented({ label: 'Games per page', options: vm.sizes, value: vm.pageSize, onChange: handlers.onPageSize })));
+}
+
 function historyPanel(vm, handlers) {
   return el('div', { class: 'history-panel' },
     el('div', { class: 'history-panel__bar' },
@@ -102,7 +117,7 @@ function historyPanel(vm, handlers) {
       'Filter',
       vm.filterCount ? el('span', { class: 'badge', 'aria-hidden': 'true' }, String(vm.filterCount)) : null)),
     vm.rows.length
-      ? el('ul', { class: 'game-list' }, vm.rows.map((row) => historyRow(row, handlers)))
+      ? [el('ul', { class: 'game-list' }, vm.rows.map((row) => historyRow(row, handlers))), vm.pager ? pager(vm.pager, handlers) : null]
       : el('div', { class: 'empty-state' },
         el('p', {}, vm.empty),
         vm.filterCount ? el('button', { class: 'btn btn--quiet', type: 'button', onClick: handlers.onClearFilters }, 'Clear filters') : null),
