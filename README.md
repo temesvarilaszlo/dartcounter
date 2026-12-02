@@ -13,7 +13,10 @@ docker compose up                                # install deps, serve on http:/
 docker compose run --rm app pnpm test            # run tests
 docker compose run --rm app pnpm test:coverage   # tests + 90% model coverage gate
 docker compose run --rm app pnpm icons           # regenerate icons/*.png
+docker compose run --rm app pnpm test-games      # write test-games.json with 60 random finished games
 ```
+
+`pnpm test-games` plays random games through the real model and writes a backup file to load with Stats > Game history > Import. Options: `pnpm test-games 200 --seed=7 --days=90 --out=test-games.json` (the same seed always gives the same file). Import adds the games to whatever is already there, so use a test install (tunnel or `localhost`), or export a backup of real data first. `test-games*.json` is gitignored.
 
 `pnpm dev` regenerates `precache.js` (the service worker's file list and version hash) before serving, so the offline cache always matches the source. `precache.js` is gitignored.
 
