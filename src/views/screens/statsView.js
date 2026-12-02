@@ -82,7 +82,7 @@ function historyRow(row, handlers) {
           player(second, [count(second), name(second), trophy(second)]),
           el('span', { class: 'visually-hidden' }, ` ${row.unit}`))
         : el('span', { class: 'game-row__score', 'data-wide': row.players.length > 1 ? '' : null },
-          row.players.map((p) => player(p, [name(p), trophy(p), count(p)])),
+          row.players.map((p) => player(p, [name(p), count(p), trophy(p)])),
           el('span', { class: 'visually-hidden' }, ` ${row.unit}`))),
     el('button', {
       class: 'icon-btn game-row__delete', type: 'button', 'aria-label': `Delete game from ${row.date}`, html: TRASH,
