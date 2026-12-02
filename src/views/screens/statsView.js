@@ -90,13 +90,14 @@ function historyRow(row, handlers) {
     }));
 }
 
-function pager(vm, handlers) {
-  return el('nav', { class: 'pager', 'aria-label': 'Game history pages' },
+// Shown above and below the list; only the top copy announces page changes.
+function pager(vm, handlers, position) {
+  return el('nav', { class: 'pager', 'aria-label': `Game history pages, ${position}` },
     el('div', { class: 'pager__steps' },
       el('button', {
         class: 'btn btn--quiet pager__step', type: 'button', disabled: !vm.canPrev, onClick: () => handlers.onPage(-1),
       }, el('span', { 'aria-hidden': 'true' }, '‹'), 'Newer'),
-      el('p', { class: 'pager__range', 'aria-live': 'polite' }, vm.rangeText),
+      el('p', { class: 'pager__range', 'aria-live': position === 'top' ? 'polite' : null }, vm.rangeText),
       el('button', {
         class: 'btn btn--quiet pager__step', type: 'button', disabled: !vm.canNext, onClick: () => handlers.onPage(1),
       }, 'Older', el('span', { 'aria-hidden': 'true' }, '›'))),
@@ -117,7 +118,11 @@ function historyPanel(vm, handlers) {
       'Filter',
       vm.filterCount ? el('span', { class: 'badge', 'aria-hidden': 'true' }, String(vm.filterCount)) : null)),
     vm.rows.length
-      ? [el('ul', { class: 'game-list' }, vm.rows.map((row) => historyRow(row, handlers))), vm.pager ? pager(vm.pager, handlers) : null]
+      ? [
+        vm.pager ? pager(vm.pager, handlers, 'top') : null,
+        el('ul', { class: 'game-list' }, vm.rows.map((row) => historyRow(row, handlers))),
+        vm.pager ? pager(vm.pager, handlers, 'bottom') : null,
+      ]
       : el('div', { class: 'empty-state' },
         el('p', {}, vm.empty),
         vm.filterCount ? el('button', { class: 'btn btn--quiet', type: 'button', onClick: handlers.onClearFilters }, 'Clear filters') : null),
