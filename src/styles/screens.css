@@ -1638,6 +1638,21 @@
   gap: var(--space-3);
 }
 
+/* A wire rule, heavier than the lines between games, on the side facing the list. */
+.pager[data-position='top'] {
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--board-wire);
+}
+
+.pager[data-position='bottom'] {
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--board-wire);
+}
+
+.game-list:has(+ .pager) .game-row:last-child {
+  border-bottom: 0;
+}
+
 .pager__steps {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

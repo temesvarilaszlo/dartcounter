@@ -92,7 +92,7 @@ function historyRow(row, handlers) {
 
 // Shown above and below the list; only the top copy announces page changes.
 function pager(vm, handlers, position) {
-  return el('nav', { class: 'pager', 'aria-label': `Game history pages, ${position}` },
+  return el('nav', { class: 'pager', 'data-position': position, 'aria-label': `Game history pages, ${position}` },
     el('div', { class: 'pager__steps' },
       el('button', {
         class: 'btn btn--quiet pager__step', type: 'button', disabled: !vm.canPrev, onClick: () => handlers.onPage(-1),
