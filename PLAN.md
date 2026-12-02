@@ -551,8 +551,9 @@ Two tabs: **All-time stats** and **Game history**.
 - Empty states for no data.
 
 **Game history:**
-- Compact list, newest first: date, type and config description (X01 shows the start score and the winner's match 3-dart avg instead of the in/out rules: "X01 501 · 65.40 avg"), players with result, delete button per row. The winner is marked with a trophy icon and bold, not just colour.
-  - Two players: a score line "Alice 3 – 1 Bob", names at the same size as the numbers; the trophy goes before the first player's name or after the second player's name, on the winner's side.
+- Compact list, newest first: date, type and config description (X01 shows the start score and the winner's match 3-dart avg instead of the in/out rules: "X01 501 · 65.40 avg"), players with result, delete button per row. The winner is marked with a trophy icon, not just colour.
+  - Names use the display face at the same size as the numbers in every row.
+  - Two players: a score line "Alice 3 – 1 Bob"; the trophy goes before the first player's name or after the second player's name, on the winner's side.
   - Solo: name and count. 3+ players: a two-column grid, winner first, the trophy after the winner's name.
 - Tap a row opens Game detail. Delete opens a confirmation modal; on confirm remove from DB and refresh both tabs.
 - **Filters** (bottom sheet with chips; active count badge on the filter button; clear all): game type, date range, players (multi), number of players, match format (sets on/off, first-to/best-of, values), plus each type's `filterFields` (X01: start score, in rule, out rule; cricket: variant).
