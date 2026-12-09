@@ -1246,7 +1246,7 @@
   background: rgb(255 255 255 / 0.03);
 }
 
-.history td[data-checkout] {
+.history [data-checkout] {
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--board-green);

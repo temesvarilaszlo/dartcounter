@@ -82,7 +82,7 @@ export function legHistoryTable(history, names) {
         const checkout = cell.score === cell.remaining;
         return [
           el('td', { class: 'history__group' }, String(cell.remaining)),
-          el('td', { 'data-checkout': checkout ? '' : null }, String(cell.score),
+          el('td', {}, el('span', { 'data-checkout': checkout ? '' : null }, String(cell.score)),
             checkout && cell.darts < 3 ? el('span', { class: 'history__note' }, plural(cell.darts, 'dart')) : null),
         ];
       })))));
