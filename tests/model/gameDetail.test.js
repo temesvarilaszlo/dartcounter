@@ -23,7 +23,7 @@ test('game detail: game stats, and per leg its set position, winner, stats and h
     [2, 2, 0, 0, 0],
   ]);
   assert.deepEqual(detail.legs[1].stats, x01.legStats(game.config, game.legs[1]));
-  assert.deepEqual(detail.legs[1].history, [[null, { score: 101, remaining: 0, darts: 3 }]]);
+  assert.deepEqual(detail.legs[1].history, [[null, { score: 101, remaining: 101, darts: 3 }]]);
 });
 
 test('score line counts legs without sets and sets with them, in seat order', () => {

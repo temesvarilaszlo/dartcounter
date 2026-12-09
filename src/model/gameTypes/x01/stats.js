@@ -86,14 +86,15 @@ export const legStatsRows = [
   { key: 'darts', label: 'Darts', format: 'integer' },
 ];
 
-// Score history by round: rows[round][seat] = { score, remaining, darts } or
-// null when the player did not throw in that round (the leg ended first).
+// Score history by round: rows[round][seat] = { remaining, score, darts }, where
+// remaining is the score before the turn, or null when the player did not throw
+// in that round (the leg ended first).
 export function legHistory(config, leg) {
   const remaining = config.playerIds.map(() => config.typeConfig.startScore);
   const bySeat = config.playerIds.map(() => []);
   for (const { playerIndex, score, darts } of leg.turns) {
-    remaining[playerIndex] -= score;
     bySeat[playerIndex].push({ score, remaining: remaining[playerIndex], darts });
+    remaining[playerIndex] -= score;
   }
   const rounds = Math.max(0, ...bySeat.map((turns) => turns.length));
   return Array.from({ length: rounds }, (_, round) => bySeat.map((turns) => turns[round] ?? null));

@@ -139,18 +139,18 @@ test('scoreboard: match average pools every leg played so far', async () => {
   assert.equal(b.matchAverage, 50);
 });
 
-test('legHistory: rounds of remaining and scored per player, null once the leg is over', () => {
+test('legHistory: rounds of remaining (before the turn) and scored per player, null once the leg is over', () => {
   const config = x01Config({ startScore: 301 });
   const rows = legHistory(config, leg([turn(0, 100), turn(1, 60), turn(0, 140), turn(1, 0), turn(0, 61, 2)]));
   assert.deepEqual(rows, [
-    [{ score: 100, remaining: 201, darts: 3 }, { score: 60, remaining: 241, darts: 3 }],
-    [{ score: 140, remaining: 61, darts: 3 }, { score: 0, remaining: 241, darts: 3 }],
-    [{ score: 61, remaining: 0, darts: 2 }, null],
+    [{ score: 100, remaining: 301, darts: 3 }, { score: 60, remaining: 301, darts: 3 }],
+    [{ score: 140, remaining: 201, darts: 3 }, { score: 0, remaining: 241, darts: 3 }],
+    [{ score: 61, remaining: 61, darts: 2 }, null],
   ]);
 });
 
 test('legHistory follows the throw order when the second seat starts', () => {
   const rows = legHistory(x01Config({ startScore: 101 }), { ...leg([turn(1, 101)]), starterIndex: 1 });
-  assert.deepEqual(rows, [[null, { score: 101, remaining: 0, darts: 3 }]]);
+  assert.deepEqual(rows, [[null, { score: 101, remaining: 101, darts: 3 }]]);
   assert.deepEqual(legHistory(x01Config(), leg([])), []);
 });

@@ -538,7 +538,7 @@ Layout (top to bottom, fixed, no page scroll):
 - Header: date, game type + config description, result (winner, sets/legs). 3+ players: the result is a 2x2 grid; the Details and leg header tables use equal fixed columns so they fit the screen.
 - Tabs:
   1. **Details:** table, rows = stats (7.3), columns = players.
-  2. **Legs:** one accordion per leg. Header: leg (and set) number, winner, 3-dart avg, first 9 avg, darts thrown (per player). Body: score history table, one group of columns per player with `Remaining` and `Scored` (X01), rows by round. Horizontal scroll inside the table only if more than 2 players. Cricket body shows marks hit and points per round.
+  2. **Legs:** one accordion per leg. Header: leg (and set) number, winner, 3-dart avg, first 9 avg, darts thrown (per player). Body: score history table, one group of columns per player with `Remaining` (the score before the turn, so round 1 shows the start score) and `Scored` (X01), rows by round; the checkout row shows the finish in both columns, with the dart count under the score when fewer than 3. Horizontal scroll inside the table only if more than 2 players. Cricket body shows marks hit and points per round.
 - Buttons: Back, Rematch (opens pre-game prefilled, player order rotated by one). No delete here (delete lives in the history list).
 
 ### 9.5 Statistics screen
