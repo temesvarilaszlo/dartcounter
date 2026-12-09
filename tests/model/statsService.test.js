@@ -188,12 +188,14 @@ test('filter options only offer values that occur in the games', () => {
 
 test('type specific filter options with labels', () => {
   assert.deepEqual(filterOptions(GAMES, [], registry, 'x01').typeFields, [
-    { key: 'startScore', label: 'Start score', options: [{ value: 101, label: '101' }, { value: 501, label: '501' }] },
-    { key: 'inRule', label: 'In', options: [{ value: 'straight', label: 'Straight in' }] },
-    { key: 'outRule', label: 'Out', options: [{ value: 'double', label: 'Double out' }, { value: 'straight', label: 'Straight out' }] },
+    { key: 'startScore', label: 'Start score', dropdown: true, options: [{ value: 101, label: '101' }, { value: 501, label: '501' }] },
+    { key: 'inRule', label: 'In', dropdown: false, options: [{ value: 'straight', label: 'Straight in' }] },
+    {
+      key: 'outRule', label: 'Out', dropdown: false, options: [{ value: 'double', label: 'Double out' }, { value: 'straight', label: 'Straight out' }],
+    },
   ]);
   assert.deepEqual(filterOptions(GAMES, [], registry, 'cricket').typeFields, [
-    { key: 'variant', label: 'Variant', options: [{ value: 'regular', label: 'Regular' }] },
+    { key: 'variant', label: 'Variant', dropdown: false, options: [{ value: 'regular', label: 'Regular' }] },
   ]);
 });
 
@@ -201,13 +203,32 @@ test('date presets end today and start on the right local day', () => {
   const presets = datePresets(new Date(2026, 10, 10, 9, 30));
   assert.deepEqual(presets.map(({ key, dateFrom, dateTo }) => [key, dateFrom, dateTo]), [
     ['today', '2026-11-10', '2026-11-10'],
+    ['yesterday', '2026-11-09', '2026-11-09'],
     ['week', '2026-11-04', '2026-11-10'],
     ['month', '2026-10-12', '2026-11-10'],
     ['year', '2026-01-01', '2026-11-10'],
   ]);
   const range = ({ dateFrom, dateTo }) => only({ dateFrom, dateTo });
   assert.deepEqual(range(presets[0]), ['cricket']);
-  assert.deepEqual(range(presets[1]), ids(GAMES));
+  assert.deepEqual(range(presets[1]), ['setsLost', 'solo501']);
+  assert.deepEqual(range(presets[2]), ids(GAMES));
+});
+
+test('yesterday on New Year\'s Day is the last day of the previous year', () => {
+  const yesterday = datePresets(new Date(2027, 0, 1, 0, 5)).find((p) => p.key === 'yesterday');
+  assert.deepEqual([yesterday.dateFrom, yesterday.dateTo], ['2026-12-31', '2026-12-31']);
+});
+
+test('all-time stats over a date range and start score use only the matching games', () => {
+  const inRange = filterGames(GAMES, { type: 'x01', dateFrom: '2026-11-09', dateTo: '2026-11-09' });
+  const ranged = allTimeStats(inRange, registry, 'x01', 'a');
+  assert.equal(ranged.gamesPlayed, 2);
+  assert.equal(ranged.darts, 9, 'Bob checked out before Alice threw in setsLost');
+  const scored = allTimeStats(filterGames(GAMES, { type: 'x01', typeFields: { startScore: [501] } }), registry, 'x01', 'a');
+  assert.equal(scored.gamesPlayed, 1);
+  assert.equal(scored.points, 501);
+  const none = filterGames(GAMES, { type: 'x01', dateFrom: '2026-11-09', dateTo: '2026-11-09', typeFields: { startScore: [501] } });
+  assert.equal(allTimeStats(none, registry, 'x01', 'b'), null, 'Bob played no 501 that day');
 });
 
 test('paginate slices one page and reports its range', () => {

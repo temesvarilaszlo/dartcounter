@@ -51,8 +51,9 @@ export function describeConfig({ typeConfig }) {
 }
 
 // Type specific history filters; options come from the values actually played.
+// `dropdown` fields are picked from a list, and also narrow the all-time stats.
 export const filterFields = [
-  { key: 'startScore', label: 'Start score', optionLabel: String },
+  { key: 'startScore', label: 'Start score', optionLabel: String, dropdown: true },
   { key: 'inRule', label: 'In', optionLabel: (value) => IN_RULES[value].label },
   { key: 'outRule', label: 'Out', optionLabel: (value) => OUT_RULES[value].label },
 ];

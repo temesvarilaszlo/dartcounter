@@ -545,7 +545,11 @@ Layout (top to bottom, fixed, no page scroll):
 Two tabs: **All-time stats** and **Game history**.
 
 **All-time stats:**
-- Controls: game type switch (X01 / Cricket) and a **player selector** (defaults to the player with most games).
+- Controls (2026-12-09), top to bottom:
+  - **Date range**: shortcut chips (All time (default), Today, Yesterday, Last 7 days, Last 30 days, This year) in one sideways-scrolling row, then From / To date pickers (local days, both ends inclusive). Every stat below covers only the games in the range.
+  - Game type switch (X01 / Cricket).
+  - **Dropdowns**: the type's sub-filters (X01: start score, "All" plus the start scores the player has played; flagged `dropdown: true` in `filterFields`), then the **player** (defaults to the player with most games of the type).
+  - The player list ignores the date range and start score, so narrowing them never switches the selected player; when nothing matches, an empty state offers "Show all games" (clears the date range and start score). Changing the game type resets the start score; the date range is kept. All of this survives leaving the screen while the app is open.
 - X01 highlighted at the top: **180s thrown, all-time avg, darts thrown, games played.**
 - Then the interval buckets (7.1), highest finish, highest score, best leg and worst leg. Because leg length depends on the start score, show best/worst leg as a small list grouped by start score (only scores the player has played) (confirmed).
 - Cricket: games played, games won, MPR, total marks, total points, darts thrown.
@@ -558,7 +562,7 @@ Two tabs: **All-time stats** and **Game history**.
   - Two players: a score line "Alice 3 – 1 Bob"; the trophy goes before the first player's name or after the second player's name, on the winner's side.
   - Solo: name and count. 3+ players: a two-column grid, winner first, the trophy after the winner's score.
 - Tap a row opens Game detail. Delete opens a confirmation modal; on confirm remove from DB and refresh both tabs.
-- **Filters** (bottom sheet with chips; active count badge on the filter button; clear all): game type, date range, players (multi), number of players, match format (sets on/off, first-to/best-of, values), plus each type's `filterFields` (X01: start score, in rule, out rule; cricket: variant).
+- **Filters** (bottom sheet; active count badge on the filter button; clear all), in this order: date range (the same shortcut chips as the all-time tab without "All time", plus From / To), game type, then that type's `filterFields` right under it (X01: start score as a dropdown, in and out rules as chips; cricket: variant), player (dropdown, "Any player" or one player who took part), number of players, match format (sets on/off, first-to/best-of, values). Chips are multi-select; dropdowns pick one value or "Any".
 - **Pagination** (2026-12-02): the filtered list is split into pages, default 20 games per page, selectable 10 / 20 / 50 (`HISTORY_PAGE_SIZES` in `config.js`). Filters, the game count and the filter sheet's "Show N games" always cover every game, not just the current page. A pager above and below the list shows Newer / "21–40 of 57" / Older and the page-size choice; it is hidden when 10 or fewer games match. The page size is remembered across launches; the current page only while the app is open (it survives opening a game's detail and coming back). Changing a filter or the page size goes back to page 1; a page emptied by a delete falls back to the last page. Paging scrolls back to the top.
 - JSON **Export** and **Import** buttons live at the bottom of this screen (see 10).
 
@@ -669,6 +673,7 @@ Each milestone ends with `pnpm test` green (run in the container); milestones 1-
 18. **Cricket undo is dart by dart:** once the pending turn is empty, undo reopens the previous turn minus its last dart, including misses filled in by "Next player" (2026-11-10).
 19. **Cricket marks (MPR, total marks):** only marks that close a number or score points count; marks on a dead number do not (2026-11-10).
 20. **Up to 4 players** (`MAX_PLAYERS = 4`, 2026-12-02). No stored-format change. 3+ player layouts: one-line waiting seats in X01, narrow cricket columns without MPR, 2x2 game detail result, history rows as a grid with the winner first (9.3-9.5).
+21. **Stats filters** (2026-12-09): the all-time tab gets a date range (default all time) and an X01 start score dropdown; the player picker is a dropdown on both tabs (single player; the old multi-player "all of them played" filter is gone); the history sheet's start score is a single-choice dropdown right under the game type; a Yesterday shortcut on both tabs.
 
 Anything not covered here or elsewhere in this plan: ask the user.
 

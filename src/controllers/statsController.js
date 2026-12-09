@@ -13,6 +13,10 @@ import { formatDate, formatStat, plural } from '../views/format.js';
 
 const toggled = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
+const TYPE_FIELD = 'typeFields.';
+
+const emptyAllTimeFilters = () => ({ dateFrom: null, dateTo: null, typeFields: {} });
+
 // A chip group is only worth showing when there is a choice to make.
 const worthShowing = (group) => group.options.length > 1 || group.selected.length > 0;
 
@@ -37,12 +41,13 @@ function sectionModel(section, stats) {
   };
 }
 
-// The tab, game type, player, filters and history page survive leaving the screen, so coming
+// The tab, game type, player, all-time and history filters and the history page survive leaving the screen, so coming
 // back from a game's detail lands where the user left off.
 export class StatsController {
   constructor(ctx) {
     this.ctx = ctx;
     this.filters = emptyFilters();
+    this.allTimeFilters = emptyAllTimeFilters();
     this.page = 1;
     this.typeId = null;
     this.playerId = null;
@@ -79,16 +84,37 @@ export class StatsController {
     const types = registry.list().filter((type) => viewParts[type.id]);
     if (!types.some((t) => t.id === this.typeId)) this.typeId = types[0].id;
     const type = registry.get(this.typeId);
+    // The player list ignores the date and sub-filters, so narrowing them never switches player.
     const ranked = rankPlayers(this.games, this.players, this.typeId);
     if (!ranked.some((p) => p.id === this.playerId)) this.playerId = ranked[0]?.id ?? null;
-    const stats = this.playerId ? allTimeStats(this.games, registry, this.typeId, this.playerId) : null;
+    const f = this.allTimeFilters;
+    const own = this.playerId ? filterGames(this.games, { type: this.typeId, playerIds: [this.playerId] }) : [];
+    const subFilters = filterOptions(own, [], registry, this.typeId).typeFields
+      .filter((tf) => tf.dropdown)
+      .map((tf) => {
+        const value = tf.options.some((o) => o.value === f.typeFields[tf.key]) ? f.typeFields[tf.key] : null;
+        return { key: tf.key, label: tf.label, options: tf.options, value, any: 'All' };
+      });
+    const typeFields = Object.fromEntries(subFilters.filter((sf) => sf.value !== null).map((sf) => [sf.key, [sf.value]]));
+    const shown = filterGames(own, { type: this.typeId, dateFrom: f.dateFrom, dateTo: f.dateTo, typeFields });
+    const stats = this.playerId ? allTimeStats(shown, registry, this.typeId, this.playerId) : null;
     return {
+      date: {
+        presets: [
+          { value: 'all', label: 'All time', selected: !f.dateFrom && !f.dateTo },
+          ...datePresets(new Date()).map((p) => ({ value: p.key, label: p.label, selected: f.dateFrom === p.dateFrom && f.dateTo === p.dateTo })),
+        ],
+        dateFrom: f.dateFrom,
+        dateTo: f.dateTo,
+      },
       types: types.map((t) => ({ value: t.id, label: t.label })),
       typeId: this.typeId,
       typeLabel: type.label,
+      subFilters,
       players: ranked.map((p) => ({ value: p.id, label: p.name })),
       playerId: this.playerId,
-      empty: stats ? null : `No finished ${type.label} games yet.`,
+      empty: this.playerId ? null : `No finished ${type.label} games yet.`,
+      noMatch: this.playerId && !stats ? `No ${type.label} games for ${this.playerName(this.playerId)} match these filters.` : null,
       highlights: stats ? type.allTime.highlights.map((h) => ({ label: h.label, value: formatStat(stats[h.key], h.format) })) : [],
       sections: stats ? type.allTime.sections.map((s) => sectionModel(s, stats)) : [],
     };
@@ -150,6 +176,24 @@ export class StatsController {
       },
       onType: (typeId) => {
         this.typeId = typeId;
+        this.allTimeFilters = { ...this.allTimeFilters, typeFields: {} };
+        this.render();
+      },
+      onSubFilter: (key, value) => {
+        this.allTimeFilters = { ...this.allTimeFilters, typeFields: { ...this.allTimeFilters.typeFields, [key]: value } };
+        this.render();
+      },
+      onPreset: (key) => {
+        const preset = datePresets(new Date()).find((p) => p.key === key);
+        this.allTimeFilters = { ...this.allTimeFilters, dateFrom: preset?.dateFrom ?? null, dateTo: preset?.dateTo ?? null };
+        this.render();
+      },
+      onDate: (key, value) => {
+        this.allTimeFilters = { ...this.allTimeFilters, [key]: value };
+        this.render();
+      },
+      onClearAllTimeFilters: () => {
+        this.allTimeFilters = emptyAllTimeFilters();
         this.render();
       },
       onPlayer: (playerId) => {
@@ -180,14 +224,21 @@ export class StatsController {
     const f = this.filters;
     const opts = filterOptions(this.games, this.players, this.ctx.registry, f.type);
     const shown = filterGames(this.games, f).length;
+    // The game's own fields sit right under the game they belong to.
     const groups = [
       { key: 'type', label: 'Game', options: opts.types, selected: f.type ? [f.type] : [] },
-      { key: 'playerIds', label: 'Players', options: opts.players, selected: f.playerIds },
+      ...opts.typeFields.map((tf) => ({
+        key: `${TYPE_FIELD}${tf.key}`,
+        label: tf.label,
+        options: tf.options,
+        selected: f.typeFields[tf.key] ?? [],
+        any: tf.dropdown ? `Any ${tf.label.toLowerCase()}` : null,
+      })),
+      { key: 'playerIds', label: 'Player', options: opts.players, selected: f.playerIds, any: 'Any player' },
       { key: 'playerCounts', label: 'Number of players', options: opts.playerCounts, selected: f.playerCounts },
       { key: 'sets', label: 'Sets', options: opts.sets, selected: f.sets === null ? [] : [f.sets] },
       { key: 'modes', label: 'Format', options: opts.modes, selected: f.modes },
       { key: 'values', label: 'Length (legs or sets)', options: opts.values, selected: f.values },
-      ...opts.typeFields.map((tf) => ({ key: `typeFields.${tf.key}`, label: tf.label, options: tf.options, selected: f.typeFields[tf.key] ?? [] })),
     ];
     return {
       groups: groups.filter(worthShowing),
@@ -214,6 +265,7 @@ export class StatsController {
     if (!this.sheet) return;
     renderFilterSheet(this.sheet.body, this.filterModel(), {
       onToggle: (key, value) => this.toggleFilter(key, value),
+      onChoose: (key, value) => this.setGroup(key, value === null ? [] : [value]),
       onPreset: (key) => {
         const preset = datePresets(new Date()).find((p) => p.key === key);
         const active = this.filters.dateFrom === preset.dateFrom && this.filters.dateTo === preset.dateTo;
@@ -234,11 +286,19 @@ export class StatsController {
       this.updateFilters({ ...f, type: f.type === value ? null : value, typeFields: {} });
     } else if (key === 'sets') {
       this.updateFilters({ ...f, sets: f.sets === value ? null : value });
-    } else if (key.startsWith('typeFields.')) {
-      const field = key.slice('typeFields.'.length);
-      this.updateFilters({ ...f, typeFields: { ...f.typeFields, [field]: toggled(f.typeFields[field] ?? [], value) } });
+    } else if (key.startsWith(TYPE_FIELD)) {
+      this.setGroup(key, toggled(f.typeFields[key.slice(TYPE_FIELD.length)] ?? [], value));
     } else {
-      this.updateFilters({ ...f, [key]: toggled(f[key], value) });
+      this.setGroup(key, toggled(f[key], value));
+    }
+  }
+
+  setGroup(key, selected) {
+    const f = this.filters;
+    if (key.startsWith(TYPE_FIELD)) {
+      this.updateFilters({ ...f, typeFields: { ...f.typeFields, [key.slice(TYPE_FIELD.length)]: selected } });
+    } else {
+      this.updateFilters({ ...f, [key]: selected });
     }
   }
 

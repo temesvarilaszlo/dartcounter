@@ -1,5 +1,5 @@
 import { el } from '../dom.js';
-import { field, segmented } from '../components/controls.js';
+import { dropdown, field, segmented } from '../components/controls.js';
 import { tabs } from '../components/tabs.js';
 
 const TABS = [{ id: 'allTime', label: 'All-time stats' }, { id: 'history', label: 'Game history' }];
@@ -17,6 +17,27 @@ function chipGroup({ label, options, selected, onToggle }) {
       'aria-pressed': String(selected.includes(option.value)),
       onClick: () => onToggle(option.value),
     }, option.label)));
+}
+
+// Quick ranges as chips, then From / To pickers (the phone's date picker, not the keypad).
+// vm: { presets: [{ value, label, selected }], dateFrom, dateTo }
+function dateRange(vm, handlers) {
+  const dateInput = (key, label, value) => el('label', { class: 'date-field' },
+    el('span', { class: 'field__label' }, label),
+    el('input', { class: 'date-field__input', type: 'date', value: value ?? '', onChange: (event) => handlers.onDate(key, event.target.value || null) }));
+  const chips = chipGroup({
+    label: 'Date range',
+    options: vm.presets,
+    selected: vm.presets.filter((p) => p.selected).map((p) => p.value),
+    onToggle: handlers.onPreset,
+  });
+  // Every change re-renders the row from its start; keep the chosen chip in view.
+  requestAnimationFrame(() => chips.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+  return el('div', { class: 'date-range' },
+    chips,
+    el('div', { class: 'date-range__dates' },
+      dateInput('dateFrom', 'From', vm.dateFrom),
+      dateInput('dateTo', 'To', vm.dateTo)));
 }
 
 function bucketBars(section) {
@@ -44,15 +65,24 @@ function sectionContent(section) {
 function allTimePanel(vm, handlers) {
   return el('div', { class: 'alltime' },
     el('div', { class: 'alltime__controls' },
+      field('Date', dateRange(vm.date, handlers)),
       field('Game', segmented({ label: 'Game', options: vm.types, value: vm.typeId, onChange: handlers.onType })),
       vm.players.length
-        ? field('Player', segmented({ label: 'Player', options: vm.players, value: vm.playerId, onChange: handlers.onPlayer }))
+        ? el('div', { class: 'alltime__picks' },
+          vm.subFilters.map((sf) => field(sf.label, dropdown({
+            label: sf.label, options: sf.options, value: sf.value, any: sf.any, onChange: (value) => handlers.onSubFilter(sf.key, value),
+          }))),
+          field('Player', dropdown({ label: 'Player', options: vm.players, value: vm.playerId, onChange: handlers.onPlayer })))
         : null),
     vm.empty
       ? el('div', { class: 'empty-state' },
         el('p', {}, vm.empty),
         el('a', { class: 'btn btn--primary', href: `#/new/${vm.typeId}` }, `Start a ${vm.typeLabel} game`))
-      : [
+      : vm.noMatch
+        ? el('div', { class: 'empty-state' },
+          el('p', {}, vm.noMatch),
+          el('button', { class: 'btn btn--quiet', type: 'button', onClick: handlers.onClearAllTimeFilters }, 'Show all games'))
+        : [
         el('dl', { class: 'highlights' },
           vm.highlights.map((h) => el('div', { class: 'highlights__item' },
             el('dt', {}, h.label),
@@ -151,26 +181,20 @@ export function renderStats(root, vm, handlers) {
 }
 
 // Body of the filter bottom sheet; re-rendered in place on every change.
-// vm: { groups: [{ key, label, options, selected }], date: { presets, dateFrom, dateTo }, resultText, canClear }
+// vm: { groups: [{ key, label, options, selected, any? }], date: { presets, dateFrom, dateTo }, resultText, canClear }
+// A group with `any` is a single-choice dropdown, the others multi-select chips.
 export function renderFilterSheet(container, vm, handlers) {
-  const dateInput = (key, label, value) => el('label', { class: 'date-field' },
-    el('span', { class: 'field__label' }, label),
-    el('input', { class: 'date-field__input', type: 'date', value: value ?? '', onChange: (event) => handlers.onDate(key, event.target.value || null) }));
+  const control = (group) => (group.any
+    ? dropdown({
+      label: group.label, options: group.options, value: group.selected[0] ?? null, any: group.any, onChange: (value) => handlers.onChoose(group.key, value),
+    })
+    : chipGroup({
+      label: group.label, options: group.options, selected: group.selected, onToggle: (value) => handlers.onToggle(group.key, value),
+    }));
   container.replaceChildren(
     el('div', { class: 'sheet__groups' },
-      field('Date', el('div', { class: 'sheet__date' },
-        chipGroup({
-          label: 'Date range',
-          options: vm.date.presets,
-          selected: vm.date.presets.filter((p) => p.selected).map((p) => p.value),
-          onToggle: handlers.onPreset,
-        }),
-        el('div', { class: 'sheet__dates' },
-          dateInput('dateFrom', 'From', vm.date.dateFrom),
-          dateInput('dateTo', 'To', vm.date.dateTo)))),
-      vm.groups.map((group) => field(group.label, chipGroup({
-        label: group.label, options: group.options, selected: group.selected, onToggle: (value) => handlers.onToggle(group.key, value),
-      })))),
+      field('Date', dateRange(vm.date, handlers)),
+      vm.groups.map((group) => field(group.label, control(group)))),
     el('div', { class: 'sheet__footer' },
       el('button', { class: 'btn btn--quiet', type: 'button', disabled: !vm.canClear, onClick: handlers.onClearFilters }, 'Clear all'),
       el('button', { class: 'btn btn--primary', type: 'button', onClick: handlers.onCloseFilters }, vm.resultText)),

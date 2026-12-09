@@ -22,6 +22,15 @@ export function segmented({ label, options, value, onChange, extra = [] }) {
     extra);
 }
 
+// Native dropdown (the phone's own picker). `any` adds a first option meaning "no choice" (null).
+export function dropdown({ label, options, value, onChange, any }) {
+  const all = any ? [{ value: null, label: any }, ...options] : options;
+  return el('span', { class: 'dropdown' },
+    el('select', {
+      class: 'dropdown__input', 'aria-label': label, onChange: (event) => onChange(all[event.target.selectedIndex].value),
+    }, all.map((option) => el('option', { selected: option.value === value }, option.label))));
+}
+
 export function stepper({ label, display, onDecrease, onIncrease, canDecrease, canIncrease }) {
   return el('div', { class: 'stepper', role: 'group', 'aria-label': label },
     el('button', {

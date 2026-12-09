@@ -342,6 +342,47 @@
   font-weight: 700;
 }
 
+/* Dropdown: a native select dressed as a wired field; the chevron is drawn, not a glyph. */
+.dropdown {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.dropdown::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--board-white);
+  border-bottom: 2px solid var(--board-white);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+
+.dropdown__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 calc(var(--space-4) * 2 + 8px) 0 var(--space-4);
+  border: 1px solid var(--board-line);
+  border-radius: var(--radius-sm);
+  background: var(--board-black);
+  color: var(--board-white);
+  font: inherit;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.dropdown__input option {
+  background: var(--board-ink);
+  color: var(--board-white);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

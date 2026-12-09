@@ -62,6 +62,7 @@ export function datePresets(now) {
   const today = localDay(now);
   return [
     { key: 'today', label: 'Today', dateFrom: today, dateTo: today },
+    { key: 'yesterday', label: 'Yesterday', dateFrom: daysBefore(now, 1), dateTo: daysBefore(now, 1) },
     { key: 'week', label: 'Last 7 days', dateFrom: daysBefore(now, 6), dateTo: today },
     { key: 'month', label: 'Last 30 days', dateFrom: daysBefore(now, 29), dateTo: today },
     { key: 'year', label: 'This year', dateFrom: `${today.slice(0, 4)}-01-01`, dateTo: today },
@@ -97,8 +98,8 @@ export function filterOptions(games, players, registry, typeId = null) {
     modes: options(games.map((game) => deciding(game.config).mode), (mode) => FORMAT_MODE_LABELS[mode]),
     values: options(games.map((game) => deciding(game.config).value)),
     typeFields: typeId
-      ? registry.get(typeId).filterFields.map(({ key, label, optionLabel }) => ({
-        key, label, options: options(typeGames.map((game) => game.config.typeConfig[key]), optionLabel),
+      ? registry.get(typeId).filterFields.map(({ key, label, optionLabel, dropdown = false }) => ({
+        key, label, dropdown, options: options(typeGames.map((game) => game.config.typeConfig[key]), optionLabel),
       }))
       : [],
   };
